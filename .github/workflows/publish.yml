@@ -1,0 +1,22 @@
+name: Publish
+# incoming/<wersja>: nowe wydanie testowe. promote/<wersja>: testowa staje się stabilna.
+# Gałęzie wysyła repo z kodem, kluczem wdrożeniowym. Nie trzeba tu żadnego osobistego tokenu.
+on:
+  push:
+    branches: ['incoming/**', 'promote/**']
+permissions:
+  contents: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash tools/publish.sh "$GITHUB_REF_NAME"
